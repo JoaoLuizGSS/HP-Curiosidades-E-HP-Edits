@@ -362,8 +362,12 @@
                     
                     // Remove o botão e animações no clone para evitar bugs visuais na imagem
                     if(btn) btn.style.display = 'none';
-                    box.style.animation = 'none';
-                    box.style.transform = 'none';
+
+                    // As animações (magicPop) reiniciam no clone e encolhem a caixa e seus pais,
+                    // deixando as palavras sobrepostas na imagem. Desativa todas no clone.
+                    const semAnimacao = documentoClonado.createElement('style');
+                    semAnimacao.textContent = '*, *::before, *::after { animation: none !important; transition: none !important; }';
+                    documentoClonado.head.appendChild(semAnimacao);
 
                     // Correção: Força estilos de texto para evitar que letras fiquem umas sobre as outras
                     const todosElementos = box.querySelectorAll('*');
