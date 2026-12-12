@@ -118,8 +118,6 @@
     <!-- Botão Voltar ao Topo -->
     <button id="btn-topo" title="Wingardium Leviosa (Voltar ao Topo)">⚡</button>
 
-    <!-- Elemento de Áudio (Coloque um arquivo chamado magic-sound.mp3 na pasta) -->
-    <audio id="som-magico" src="magic-sound.mp3"></audio>
 
     <script>
         // Observador de Rolagem Mágico
@@ -173,20 +171,38 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // --- Funcionalidade 3: Som de Varinha ao Clicar ---
-        const audioMagico = document.getElementById('som-magico');
-        
+        // --- Funcionalidade 3: Som de Varinha ao Clicar (gerado via Web Audio, sem arquivo mp3) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function tocarSomMagico() {
+            if (!AudioContext) return;
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            // Arpejo ascendente curto, como um brilho de varinha
+            const notas = [880, 1174.66, 1567.98, 2093];
+            notas.forEach((freq, i) => {
+                const inicio = audioCtx.currentTime + i * 0.06;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, inicio);
+                gain.gain.setValueAtTime(0.0001, inicio);
+                gain.gain.exponentialRampToValueAtTime(0.15, inicio + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, inicio + 0.35);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(inicio);
+                osc.stop(inicio + 0.4);
+            });
+        }
+
         // Seleciona todos os botões e links importantes
         const elementosClicaveis = document.querySelectorAll('.botao-magico, #btn-topo, a');
 
         elementosClicaveis.forEach(el => {
-            el.addEventListener('click', () => {
-                // Reinicia o áudio se já estiver tocando e toca
-                if(audioMagico) {
-                    audioMagico.currentTime = 0;
-                    audioMagico.play().catch(e => console.log("Áudio precisa de interação prévia"));
-                }
-            });
+            el.addEventListener('click', tocarSomMagico);
         });
     </script>
 </body>
